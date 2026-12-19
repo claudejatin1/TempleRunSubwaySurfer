@@ -121,8 +121,8 @@ h2{font-size:30px;color:#ffd77a;margin-bottom:10px;text-shadow:0 3px 0 #000}
     <div class="legend" id="legPow"></div>
     <div class="sect">OBSTACLES</div>
     <div class="legend" id="legObs"></div>
-    <b>Swipe / Arrow keys / WASD</b><br>
-    ⬅ ➡ &nbsp;Change lane, or <b>turn</b> at a corner<br>
+    <b>Phone:</b> tilt left/right to move across the path. Swipe left/right only to <b>turn</b> at corners.<br>
+    <b>Keyboard:</b> hold ⬅ ➡ (or A / D) to steer, tap them at a corner to turn.<br>
     ⬆ / Space &nbsp;Jump over logs, spikes, fire and gaps<br>
     ⬇ &nbsp;Slide under barriers and stone arches (also fast-drops from a jump)<br>
     Dodge rolling <b>boulders</b> by changing lane. Watch for missing planks on rope bridges!<br><br>
@@ -1661,7 +1661,7 @@ function resetWorld() {
   segs.push(makeSeg(null));
   ensureSegs(0);
   game.si = 0; game.seg = segs[0];
-  game.p = { d: 8, x: 0, lane: 0, y: 0, vy: 0, slide: 0, turnQ: 0, yawT: 0, yaw: 0, dirAcc: 0, ph: 0, roll: 0, ground: true, jumpBuf: 0, fallen: 0, mode: 'idle' };
+  game.p = { d: 8, x: 0, tx: 0, lane: 0, y: 0, vy: 0, slide: 0, turnQ: 0, yawT: 0, yaw: 0, dirAcc: 0, ph: 0, roll: 0, ground: true, jumpBuf: 0, fallen: 0, mode: 'idle' };
   game.dist = 0; game.score = 0; game.coins = 0; game.gems = 0; game.speed = 13; game.pw = { magnet: 0, shield: 0, boost: 0, doubler: 0 };
   game.chase = 3.2; game.chaseTarget = 24; game.stumbleT = 0; game.invuln = 0; game.deathT = 0; game.revives = 0; game.parts = []; game.mult = 1; game.newBest = false; game.hinted = {};
   game.trail = [];
@@ -1680,7 +1680,8 @@ function startRun() {
   save.runs++; writeSave();
   showOnly(null); $('hud').classList.remove('hidden'); updatePowersHUD(true);
   SFX.roar(); game.shake = 0.4;
-  if (!save.tut) toast('Swipe or use arrow keys!', 2200);
+  STEER.calibrate();
+  toast(STEER.tilt ? 'Tilt your phone to move!' : (isMobile ? 'Drag left/right to move' : 'Hold \u2190 \u2192 to move'), 2200);
 }
 
 function inTurnWindow() { const p = game.p, s = game.seg; return p.d > s.len - (6 + game.speed * 0.28) && p.turnQ === 0; }
@@ -1691,7 +1692,9 @@ function input(a) {
   if (a === 'left' || a === 'right') {
     const dir = a === 'left' ? -1 : 1;
     if (inTurnWindow() && s.turn === dir) { p.turnQ = dir; SFX.turn(); return; }
-    const nl = clamp(p.lane + dir, -1, 1); if (nl !== p.lane) { p.lane = nl; SFX.lane(); }
+    // on a straight path left/right swipes do nothing when tilt steering is active;
+    // without a tilt sensor (desktop mouse) a swipe nudges you one lane-width
+    if (!STEER.tilt && !STEER.keyHeld) { p.tx = clamp(p.tx + dir * LANE, -STEER.max, STEER.max); SFX.lane(); }
   } else if (a === 'up') {
     if (p.ground) doJump(); else p.jumpBuf = 0.18;
   } else if (a === 'down') {
@@ -1707,7 +1710,7 @@ function doTurn() {
   const nd = t * p.x, nx = -t * (p.d - s.len);
   // magnet: grab anything left behind
   if (game.pw.magnet > 0) for (const c of s.coins) if (!c.got && c.d > p.d - 2) collectCoin(c, s);
-  game.si++; game.seg = ns; p.d = nd; p.x = nx; p.lane = 0; p.turnQ = 0;
+  game.si++; game.seg = ns; p.d = nd; p.x = nx; p.lane = 0; p.turnQ = 0; if (!STEER.tilt) p.tx = 0;
   p.dirAcc += t; p.yawT = -p.dirAcc * PI / 2;
   // free segments far behind
   while (game.si > 1) { freeSeg(segs.shift()); game.si--; }
@@ -1778,7 +1781,8 @@ function updatePlaying(dt) {
   for (const k in g.pw) if (g.pw[k] > 0) { g.pw[k] -= dt; if (g.pw[k] <= 0) { g.pw[k] = 0; if (k === 'boost') g.invuln = Math.max(g.invuln, 1.3); updatePowersHUD(true); } }
   if (g.invuln > 0) g.invuln -= dt;
   // lanes & lean
-  const tx = p.lane * LANE; const ox = p.x; p.x = damp(p.x, tx, 15, dt); p.roll = damp(p.roll, clamp((tx - p.x) * 0.18, -0.35, 0.35), 10, dt);
+  steerUpdate(p, dt);
+  const tx = p.tx; p.x = damp(p.x, tx, STEER.tilt ? 9 : 12, dt); p.roll = damp(p.roll, clamp((tx - p.x) * 0.22, -0.35, 0.35), 10, dt);
   // vertical
   const safe = boost || g.invuln > 0;
   const gap = overGap(s, p.d) && !safe;
@@ -1863,7 +1867,7 @@ function tutorialHints() {
     const dd = o.d - p.d; if (dd < 0 || dd > 16) continue;
     const k = o.tut || o.type; if (g.hinted[k]) continue;
     g.hinted[k] = 1;
-    const msg = { jump: 'Swipe UP to jump!', log: 'Swipe UP to jump!', slide: 'Swipe DOWN to slide!', beam: 'Swipe DOWN to slide!', lane: 'Swipe LEFT or RIGHT!', block: 'Swipe LEFT or RIGHT!', fire: 'Jump the fire or dodge it!', gap: 'Jump the gap!', rubble: 'Dodge loose rubble!', barrier: 'Swipe DOWN to slide!', spikes: 'Jump the spikes!', boulder: 'Boulder! Change lanes!' }[k];
+    const msg = { jump: 'Swipe UP to jump!', log: 'Swipe UP to jump!', slide: 'Swipe DOWN to slide!', beam: 'Swipe DOWN to slide!', lane: steerHint(), block: steerHint(), fire: 'Jump the fire or dodge it!', gap: 'Jump the gap!', rubble: 'Dodge loose rubble!', barrier: 'Swipe DOWN to slide!', spikes: 'Jump the spikes!', boulder: 'Boulder! ' + steerHint() }[k];
     if (msg) toast(msg, 1500);
   }
   if (!g.hinted.turn && p.d > s.len - 22) { g.hinted.turn = 1; toast('Swipe ' + (s.turn < 0 ? 'LEFT' : 'RIGHT') + ' to turn!', 2000); }
@@ -2309,7 +2313,7 @@ $('shopList').addEventListener('click', e => {
 });
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { shopTab = t.dataset.tab; SFX.click(); renderShop(); }));
 function openShop(from) { audioInit(); shopReturn = from; showOnly('shop'); renderShop(); SFX.click(); }
-$('playBtn').onclick = () => { startRun(); };
+$('playBtn').onclick = () => { audioInit(); STEER.requestPermission().finally(startRun); };
 $('shopBtn').onclick = () => openShop('menu');
 $('howBtn').onclick = () => { audioInit(); SFX.click(); showOnly('howto'); };
 $('howBack').onclick = () => { SFX.click(); showOnly('menu'); };
@@ -2326,13 +2330,46 @@ $('restartBtn').onclick = () => { $('countdown').classList.add('hidden'); startR
 $('quitBtn').onclick = () => { toMenu(); };
 $('reviveBtn').onclick = () => doRevive();
 $('noReviveBtn').onclick = () => gameOver();
-$('againBtn').onclick = () => startRun();
+$('againBtn').onclick = () => { audioInit(); STEER.requestPermission().finally(startRun); };
 $('overShopBtn').onclick = () => openShop('overP');
 $('overMenuBtn').onclick = () => toMenu();
 function toMenu() { clearInterval(reviveTimer); $('hud').classList.add('hidden'); $('countdown').classList.add('hidden'); resetWorld(); game.state = 'menu'; game.p.mode = 'idle'; AU.playing = !!AU.ctx; showOnly('menu'); }
 function pause() { if (game.state !== 'playing' && game.state !== 'countdown') return; game.state = 'paused'; AU.playing = false; showOnly('pauseP'); }
 function resume() { if (game.state !== 'paused') return; showOnly(null); audioInit(); AU.playing = true; game.state = 'countdown'; game.countdown = 2.99; $('countdown').classList.remove('hidden'); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+/* ----------------------------- steering ---------------------------- */
+// Tilt steering: lean the phone left/right to slide across the path.
+// Desktop: hold arrow keys / A D.  Touch without a tilt sensor: drag horizontally.
+const STEER = {
+  max: 2.65, tilt: false, raw: null, zero: 0, sens: 22, keyHeld: 0, keys: { l: 0, r: 0 }, drag: null, perm: 'unknown',
+  angle() { const o = (screen.orientation && screen.orientation.angle) || window.orientation || 0; return o; },
+  read(e) { if (e.gamma == null) return null; const a = this.angle(); if (a === 90) return e.beta; if (a === -90 || a === 270) return -e.beta; return e.gamma; },
+  calibrate() { if (this.raw != null) this.zero = clamp(this.raw, -20, 20); },
+  requestPermission() {
+    try {
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function' && this.perm !== 'granted') {
+        return DeviceOrientationEvent.requestPermission().then(r => { this.perm = r; }).catch(() => { this.perm = 'denied'; });
+      }
+    } catch (e) { }
+    return Promise.resolve();
+  },
+};
+window.addEventListener('deviceorientation', e => {
+  const v = STEER.read(e); if (v == null || isNaN(v)) return;
+  if (STEER.raw == null) STEER.zero = clamp(v, -20, 20);
+  STEER.raw = v; if (isMobile && save.steer !== 'touch') STEER.tilt = true;
+});
+function steerHint() { return STEER.tilt ? 'Tilt to dodge!' : (isMobile ? 'Drag to dodge!' : 'Hold \u2190 \u2192 to dodge!'); }
+function steerUpdate(p, dt) {
+  if (STEER.tilt && STEER.raw != null) {
+    const t = clamp((STEER.raw - STEER.zero) / STEER.sens, -1, 1);
+    const shaped = Math.sign(t) * Math.pow(Math.abs(t), 1.15);
+    p.tx = shaped * STEER.max;
+  }
+  const kd = STEER.keys.r - STEER.keys.l;
+  if (kd) p.tx = clamp(p.tx + kd * 8.5 * dt, -STEER.max, STEER.max);
+}
 
 /* ------------------------------ input ------------------------------ */
 window.addEventListener('keydown', e => {
@@ -2341,12 +2378,26 @@ window.addEventListener('keydown', e => {
   if (game.state === 'over' && k === 'Enter') { startRun(); return; }
   if (k === 'Escape' || k === 'p' || k === 'P') { if (game.state === 'paused') resume(); else pause(); return; }
   const map = { ArrowLeft: 'left', a: 'left', A: 'left', ArrowRight: 'right', d: 'right', D: 'right', ArrowUp: 'up', w: 'up', W: 'up', ' ': 'up', ArrowDown: 'down', s: 'down', S: 'down' };
-  if (map[k]) { e.preventDefault(); if (!e.repeat) input(map[k]); }
+  if (map[k]) {
+    e.preventDefault();
+    if (map[k] === 'left' || map[k] === 'right') { const side = map[k] === 'left' ? 'l' : 'r'; STEER.keys[side] = 1; STEER.keyHeld = 1; }
+    if (!e.repeat) input(map[k]);
+  }
+});
+window.addEventListener('keyup', e => {
+  const k = e.key; if (k === 'ArrowLeft' || k === 'a' || k === 'A') STEER.keys.l = 0; if (k === 'ArrowRight' || k === 'd' || k === 'D') STEER.keys.r = 0;
+  STEER.keyHeld = STEER.keys.l || STEER.keys.r;
 });
 let sw = null;
-function swStart(x, y) { sw = { x, y, done: false }; }
+function swStart(x, y) { sw = { x, y, done: false, t: performance.now(), sx: x, tx0: game.p ? game.p.tx : 0 }; }
 function swMove(x, y) {
-  if (!sw || sw.done) return; const dx = x - sw.x, dy = y - sw.y; const th = Math.max(24, Math.min(innerWidth, innerHeight) * 0.05);
+  if (!sw) return;
+  if (!STEER.tilt && isMobile && game.state === 'playing' && game.p && !inTurnWindow() && Math.abs(x - sw.sx) > Math.abs(y - sw.y)) {
+    // drag steering: finger position maps to a sideways offset
+    game.p.tx = clamp(sw.tx0 + (x - sw.sx) / (innerWidth * 0.35) * STEER.max, -STEER.max, STEER.max);
+    sw.dragging = true; return;
+  }
+  if (sw.done) return; const dx = x - sw.x, dy = y - sw.y; const th = Math.max(24, Math.min(innerWidth, innerHeight) * 0.05);
   if (Math.abs(dx) < th && Math.abs(dy) < th) return;
   sw.done = true; if (Math.abs(dx) > Math.abs(dy)) input(dx < 0 ? 'left' : 'right'); else input(dy < 0 ? 'up' : 'down');
 }

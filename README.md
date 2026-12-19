@@ -13,7 +13,8 @@ Run along a crumbling causeway above the jungle, turn at the corners, and stay a
 
 | Action | Keyboard | Touch / mouse |
 |---|---|---|
-| Change lane / turn at a corner | ← → or A D | Swipe left / right |
+| Move across the path | Hold ← → or A D | Tilt the phone (drag if no tilt sensor) |
+| Turn at a corner | Tap ← → or A D | Swipe left / right |
 | Jump | ↑, W or Space | Swipe up |
 | Slide (fast-drop while airborne) | ↓ or S | Swipe down |
 | Pause | P or Esc | ⏸ button |
@@ -34,6 +35,7 @@ Run along a crumbling causeway above the jungle, turn at the corners, and stay a
 * Gems: a rare collectible used to revive (1, 2, then 4 gems), with coins as a fallback
 * New obstacles: rolling boulders, spike traps, wooden barriers between torch posts, and rope bridges with missing planks
 * Crenellated stone parapets along the path, stepped temple complexes with carved guardian faces on the horizon, more waterfalls
+* Tilt steering like classic temple runners: tilt the phone to move across the path, swipe left/right only to turn at corners (desktop: hold ← → / A D)
 * Environment picker: Golden Temple, Jungle Valley, Moonlit Ruins, Frozen Peaks (snow-covered surfaces, falling snow, icy river) or Endless Day (the day–night cycle)
 
 ## Graphics
