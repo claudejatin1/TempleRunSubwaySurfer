@@ -28,6 +28,14 @@ Run along a crumbling causeway above the jungle, turn at the corners, and stay a
 * Outfitter shop: upgrade how long power-ups last and unlock 5 outfits
 * First-run tutorial, procedural drum soundtrack and sound effects, and saved high scores and coins (localStorage)
 
+## Design-sheet update
+
+* Bronze-framed HUD: coin and gem counters, framed pause button, power-up tiles with timers
+* Gems: a rare collectible used to revive (1, 2, then 4 gems), with coins as a fallback
+* New obstacles: rolling boulders, spike traps, wooden barriers between torch posts, and rope bridges with missing planks
+* Crenellated stone parapets along the path, stepped temple complexes with carved guardian faces on the horizon, more waterfalls
+* Environment picker: Golden Temple, Jungle Valley, Moonlit Ruins, Frozen Peaks (snow-covered surfaces, falling snow, icy river) or Endless Day (the day–night cycle)
+
 ## Graphics
 
 * Procedurally generated textures (weathered stone with cracks and lichen, bark, moss) with normal maps, projected onto every surface from three directions (triplanar mapping)
