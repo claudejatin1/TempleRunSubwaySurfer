@@ -30,6 +30,10 @@ Run along a crumbling causeway above the jungle, turn at the corners, and stay a
 
 ## Graphics
 
+* Procedurally generated textures (weathered stone with cracks and lichen, bark, moss) with normal maps, projected onto every surface from three directions (triplanar mapping)
+* Physically based lighting (GGX specular, Fresnel, skin and leaf translucency) with ACES filmic tone mapping
+* Foliage made from alpha-cut leaf cards: dense tree canopies, ferns, grass, palm fronds and hanging vines that cast dappled shadows
+
 * Real-time sun/moon shadow maps with soft (PCF) edges
 * Flickering torchlight point lights, glowing runes, fire and coins with bloom, FXAA, vignette and colour grading
 * Time of day that keeps cycling as you run: golden afternoon → sunset → moonlit night with stars and fireflies → dawn
