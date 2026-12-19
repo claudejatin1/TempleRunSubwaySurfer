@@ -35,7 +35,7 @@ Run along a crumbling causeway above the jungle, turn at the corners, and stay a
 * Gems: a rare collectible used to revive (1, 2, then 4 gems), with coins as a fallback
 * New obstacles: rolling boulders, spike traps, wooden barriers between torch posts, and rope bridges with missing planks
 * Crenellated stone parapets along the path, stepped temple complexes with carved guardian faces on the horizon, more waterfalls
-* Tilt steering like classic temple runners: tilt the phone to move across the path, swipe left/right only to turn at corners (desktop: hold ← → / A D)
+* Tilt steering: tilt the phone to move across the path and collect coins, swipe left/right only to turn at corners (desktop: hold ← → / A D). Uses the orientation sensor with a motion-sensor fallback, recentres at the start of each run, has an on-screen tilt meter and a Tilt sensitivity setting (Low / Normal / High). Tilt needs the game opened as its own page (GitHub Pages link above), not inside an embedded preview
 * Environment picker: Golden Temple, Jungle Valley, Moonlit Ruins, Frozen Peaks (snow-covered surfaces, falling snow, icy river) or Endless Day (the day–night cycle)
 
 ## Graphics

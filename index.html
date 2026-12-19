@@ -44,6 +44,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:
 .pw .bar i{display:block;height:100%;border-radius:3px}
 #toast{position:absolute;left:50%;top:24%;transform:translateX(-50%);font-size:24px;font-weight:900;text-align:center;text-shadow:0 3px 0 #000,0 0 14px rgba(0,0,0,.7);opacity:0;transition:opacity .25s;white-space:nowrap;color:#ffe9a8}
 #toast.show{opacity:1}
+#tiltMeter{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));width:150px;height:10px;border-radius:6px;background:rgba(0,0,0,.45);border:2px solid #c8963e}
+#tiltMeter:after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;background:rgba(255,226,160,.6)}
+#tiltDot{position:absolute;top:50%;left:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6c0,#ffc93c 55%,#b86f00);box-shadow:0 0 8px rgba(255,200,60,.8)}
 #countdown{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;text-shadow:0 6px 0 #000;pointer-events:none;color:#ffd77a}
 .panel>*{flex-shrink:0}
 .panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;padding:24px;background:radial-gradient(ellipse at center,rgba(10,25,18,.35),rgba(5,12,9,.8));text-align:center;overflow:auto}
@@ -86,6 +89,7 @@ h2{font-size:30px;color:#ffd77a;margin-bottom:10px;text-shadow:0 3px 0 #000}
   <div id="gemBox" class="frame"><span id="gemIco"></span><span id="gems">0</span></div>
   <button id="pauseBtn" aria-label="Pause"><i></i><i></i></button>
   <div id="powers"></div>
+  <div id="tiltMeter" class="hidden"><i id="tiltDot"></i></div>
   <div id="toast"></div>
 </div>
 <div id="countdown" class="hidden"></div>
@@ -103,6 +107,7 @@ h2{font-size:30px;color:#ffd77a;margin-bottom:10px;text-shadow:0 3px 0 #000}
     <button class="toggle" id="sndBtn">Sound: On</button>
     <button class="toggle" id="musBtn">Music: On</button>
     <button class="toggle" id="gfxBtn">Graphics: Auto</button>
+    <button class="toggle" id="tiltBtn">Tilt: Normal</button>
   </div>
 </div>
 
@@ -143,6 +148,7 @@ h2{font-size:30px;color:#ffd77a;margin-bottom:10px;text-shadow:0 3px 0 #000}
     <button class="toggle" id="sndBtn2">Sound: On</button>
     <button class="toggle" id="musBtn2">Music: On</button>
     <button class="toggle" id="gfxBtn2">Graphics: Auto</button>
+    <button class="toggle" id="tiltBtn2">Tilt: Normal</button>
   </div>
 </div>
 
@@ -1680,8 +1686,8 @@ function startRun() {
   save.runs++; writeSave();
   showOnly(null); $('hud').classList.remove('hidden'); updatePowersHUD(true);
   SFX.roar(); game.shake = 0.4;
-  STEER.calibrate();
-  toast(STEER.tilt ? 'Tilt your phone to move!' : (isMobile ? 'Drag left/right to move' : 'Hold \u2190 \u2192 to move'), 2200);
+  STEER.calibrate(); setTimeout(checkTilt, 1600);
+  toast(STEER.tilt ? 'Tilt your phone to move!' : (isTouch ? 'Drag left/right to move' : 'Hold \u2190 \u2192 to move'), 2200);
 }
 
 function inTurnWindow() { const p = game.p, s = game.seg; return p.d > s.len - (6 + game.speed * 0.28) && p.turnQ === 0; }
@@ -1914,7 +1920,7 @@ function doRevive() {
 }
 
 function gameOver() {
-  clearInterval(reviveTimer);
+  clearInterval(reviveTimer); $('tiltMeter').classList.add('hidden');
   const g = game;
   if (g.state === 'over') return;
   g.state = 'over';
@@ -2257,7 +2263,7 @@ function refreshMenu() {
   renderWorlds();
   refreshToggles();
 }
-function refreshToggles() { ['sndBtn', 'sndBtn2'].forEach(i => $(i).textContent = 'Sound: ' + (save.sound ? 'On' : 'Off')); ['musBtn', 'musBtn2'].forEach(i => $(i).textContent = 'Music: ' + (save.music ? 'On' : 'Off')); ['gfxBtn', 'gfxBtn2'].forEach(i => $(i).textContent = 'Graphics: ' + (save.gfx === 'auto' ? 'Auto (' + (Q ? Q.name : '') + ')' : QUAL[save.gfx].name)); }
+function refreshToggles() { ['tiltBtn', 'tiltBtn2'].forEach(i => $(i).textContent = 'Tilt: ' + ({ low: 'Low', normal: 'Normal', high: 'High' }[save.tiltSens || 'normal'])); ['sndBtn', 'sndBtn2'].forEach(i => $(i).textContent = 'Sound: ' + (save.sound ? 'On' : 'Off')); ['musBtn', 'musBtn2'].forEach(i => $(i).textContent = 'Music: ' + (save.music ? 'On' : 'Off')); ['gfxBtn', 'gfxBtn2'].forEach(i => $(i).textContent = 'Graphics: ' + (save.gfx === 'auto' ? 'Auto (' + (Q ? Q.name : '') + ')' : QUAL[save.gfx].name)); }
 function renderWorlds() {
   $('worlds').innerHTML = WORLDS.map((w, i) => `<button class="world${i === save.world ? ' on' : ''}" data-w="${i}"><i class="th" style="background:${w.bg}">${worldThumb(w)}</i><span>${w.name}</span></button>`).join('');
   const on = $('worlds').querySelector('.on'); if (on) { const W = $('worlds'); W.scrollLeft = on.offsetLeft - (W.clientWidth - on.clientWidth) / 2; }
@@ -2322,6 +2328,8 @@ function toggleSound() { save.sound = !save.sound; writeSave(); audioInit(); app
 function toggleMusic() { save.music = !save.music; writeSave(); audioInit(); applyVolumes(); refreshToggles(); }
 const GFX_ORDER = ['auto', 'high', 'medium', 'low'];
 function toggleGfx() { save.gfx = GFX_ORDER[(GFX_ORDER.indexOf(save.gfx) + 1) % 4]; writeSave(); if (save.gfx === 'auto') QK = ''; setQuality(save.gfx); perfAcc = 0; perfN = 0; SFX.click(); }
+function toggleTilt() { const o = ['low', 'normal', 'high']; save.tiltSens = o[(o.indexOf(save.tiltSens || 'normal') + 1) % 3]; writeSave(); refreshToggles(); SFX.click(); }
+$('tiltBtn').onclick = toggleTilt; $('tiltBtn2').onclick = toggleTilt;
 $('gfxBtn').onclick = toggleGfx; $('gfxBtn2').onclick = toggleGfx;
 $('sndBtn').onclick = toggleSound; $('sndBtn2').onclick = toggleSound; $('musBtn').onclick = toggleMusic; $('musBtn2').onclick = toggleMusic;
 $('pauseBtn').onclick = () => pause();
@@ -2335,37 +2343,63 @@ $('overShopBtn').onclick = () => openShop('overP');
 $('overMenuBtn').onclick = () => toMenu();
 function toMenu() { clearInterval(reviveTimer); $('hud').classList.add('hidden'); $('countdown').classList.add('hidden'); resetWorld(); game.state = 'menu'; game.p.mode = 'idle'; AU.playing = !!AU.ctx; showOnly('menu'); }
 function pause() { if (game.state !== 'playing' && game.state !== 'countdown') return; game.state = 'paused'; AU.playing = false; showOnly('pauseP'); }
-function resume() { if (game.state !== 'paused') return; showOnly(null); audioInit(); AU.playing = true; game.state = 'countdown'; game.countdown = 2.99; $('countdown').classList.remove('hidden'); }
+function resume() { if (game.state !== 'paused') return; STEER.calibrate(); showOnly(null); audioInit(); AU.playing = true; game.state = 'countdown'; game.countdown = 2.99; $('countdown').classList.remove('hidden'); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 
 /* ----------------------------- steering ---------------------------- */
 // Tilt steering: lean the phone left/right to slide across the path.
 // Desktop: hold arrow keys / A D.  Touch without a tilt sensor: drag horizontally.
+const isTouch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const STEER = {
-  max: 2.65, tilt: false, raw: null, zero: 0, sens: 22, keyHeld: 0, keys: { l: 0, r: 0 }, drag: null, perm: 'unknown',
-  angle() { const o = (screen.orientation && screen.orientation.angle) || window.orientation || 0; return o; },
-  read(e) { if (e.gamma == null) return null; const a = this.angle(); if (a === 90) return e.beta; if (a === -90 || a === 270) return -e.beta; return e.gamma; },
-  calibrate() { if (this.raw != null) this.zero = clamp(this.raw, -20, 20); },
+  max: 2.65, tilt: false, raw: null, zero: 0, keyHeld: 0, keys: { l: 0, r: 0 }, perm: 'unknown', src: '', lastT: 0, samples: 0,
+  get sens() { return { low: 28, normal: 19, high: 12 }[save.tiltSens || 'normal']; },
+  angle() { const o = (screen.orientation && typeof screen.orientation.angle === 'number') ? screen.orientation.angle : (window.orientation || 0); return o; },
+  feed(v, src) {
+    if (v == null || isNaN(v)) return;
+    if (this.src && this.src !== src && src === 'motion') return; // prefer orientation when both arrive
+    this.src = src; this.samples++; this.lastT = performance.now();
+    if (this.raw == null) this.zero = clamp(v, -25, 25);
+    this.raw = this.raw == null ? v : lerp(this.raw, v, 0.5);
+    if (isTouch && save.steer !== 'touch' && this.samples > 2) this.tilt = true;
+  },
+  calibrate() { if (this.raw != null) this.zero = clamp(this.raw, -25, 25); },
   requestPermission() {
+    const reqs = [];
     try {
-      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function' && this.perm !== 'granted') {
-        return DeviceOrientationEvent.requestPermission().then(r => { this.perm = r; }).catch(() => { this.perm = 'denied'; });
-      }
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') reqs.push(DeviceOrientationEvent.requestPermission().then(r => { this.perm = r; }).catch(() => { this.perm = 'denied'; }));
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') reqs.push(DeviceMotionEvent.requestPermission().catch(() => { }));
     } catch (e) { }
-    return Promise.resolve();
+    return Promise.all(reqs);
   },
 };
+// tilt angle (degrees, + = right side of the screen down) from device orientation
 window.addEventListener('deviceorientation', e => {
-  const v = STEER.read(e); if (v == null || isNaN(v)) return;
-  if (STEER.raw == null) STEER.zero = clamp(v, -20, 20);
-  STEER.raw = v; if (isMobile && save.steer !== 'touch') STEER.tilt = true;
+  if (e.gamma == null) return; const a = STEER.angle();
+  const v = a === 90 ? -e.beta : (a === -90 || a === 270) ? e.beta : a === 180 ? -e.gamma : e.gamma;
+  STEER.feed(v, 'orient');
 });
-function steerHint() { return STEER.tilt ? 'Tilt to dodge!' : (isMobile ? 'Drag to dodge!' : 'Hold \u2190 \u2192 to dodge!'); }
+// fallback: gravity vector from device motion
+window.addEventListener('devicemotion', e => {
+  const g = e.accelerationIncludingGravity; if (!g || g.x == null) return; const a = STEER.angle();
+  let ax = a === 90 ? -g.y : (a === -90 || a === 270) ? g.y : a === 180 ? -g.x : g.x; if (isIOS) ax = -ax;
+  STEER.feed(Math.asin(clamp(-ax / 9.81, -1, 1)) * 180 / PI, 'motion');
+});
+function checkTilt() {
+  const m = $('tiltMeter'); m.classList.toggle('hidden', !STEER.tilt || game.state !== 'playing');
+  if (isTouch && !STEER.tilt && game.state === 'playing') {
+    const framed = window.self !== window.top;
+    toast(framed ? 'Tilt is blocked in this preview: open the GitHub Pages link. Drag to steer for now.' : (STEER.perm === 'denied' ? 'Motion access denied. Drag to steer.' : 'No tilt sensor found. Drag to steer.'), 3600);
+    $('toast').style.whiteSpace = 'normal'; $('toast').style.width = '86vw'; $('toast').style.fontSize = '18px';
+  }
+}
+function steerHint() { return STEER.tilt ? 'Tilt to dodge!' : (isTouch ? 'Drag to dodge!' : 'Hold \u2190 \u2192 to dodge!'); }
 function steerUpdate(p, dt) {
   if (STEER.tilt && STEER.raw != null) {
     const t = clamp((STEER.raw - STEER.zero) / STEER.sens, -1, 1);
     const shaped = Math.sign(t) * Math.pow(Math.abs(t), 1.15);
     p.tx = shaped * STEER.max;
+    const dot = $('tiltDot'); if (dot) dot.style.left = (50 + t * 46) + '%';
   }
   const kd = STEER.keys.r - STEER.keys.l;
   if (kd) p.tx = clamp(p.tx + kd * 8.5 * dt, -STEER.max, STEER.max);
@@ -2392,7 +2426,7 @@ let sw = null;
 function swStart(x, y) { sw = { x, y, done: false, t: performance.now(), sx: x, tx0: game.p ? game.p.tx : 0 }; }
 function swMove(x, y) {
   if (!sw) return;
-  if (!STEER.tilt && isMobile && game.state === 'playing' && game.p && !inTurnWindow() && Math.abs(x - sw.sx) > Math.abs(y - sw.y)) {
+  if (!STEER.tilt && isTouch && game.state === 'playing' && game.p && !inTurnWindow() && Math.abs(x - sw.sx) > Math.abs(y - sw.y)) {
     // drag steering: finger position maps to a sideways offset
     game.p.tx = clamp(sw.tx0 + (x - sw.sx) / (innerWidth * 0.35) * STEER.max, -STEER.max, STEER.max);
     sw.dragging = true; return;
