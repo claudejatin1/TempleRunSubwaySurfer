@@ -2400,7 +2400,8 @@ function checkTilt() {
 function steerHint() { return STEER.tilt ? 'Tilt to dodge!' : (isTouch ? 'Drag to dodge!' : 'Hold \u2190 \u2192 to dodge!'); }
 function steerUpdate(p, dt) {
   if (STEER.tilt && STEER.raw != null) {
-    const t = clamp((STEER.raw - STEER.zero) / STEER.sens, -1, 1) * (save.tiltInv ? -1 : 1);
+    // base direction flipped after testing on a real phone; the Tilt direction button flips it again
+    const t = clamp((STEER.raw - STEER.zero) / STEER.sens, -1, 1) * (save.tiltInv ? 1 : -1);
     const shaped = Math.sign(t) * Math.pow(Math.abs(t), 1.15);
     p.tx = shaped * STEER.max;
     const dot = $('tiltDot'); if (dot) dot.style.left = (50 + t * 46) + '%';
