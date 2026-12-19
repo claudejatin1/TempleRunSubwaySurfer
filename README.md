@@ -27,3 +27,12 @@ Run along a crumbling causeway above the jungle, turn at the corners, and stay a
 * Power-ups: Magnet, Shield, Wind Dash (auto-turns) and Coin Doubler
 * Outfitter shop: upgrade how long power-ups last and unlock 5 outfits
 * First-run tutorial, procedural drum soundtrack and sound effects, and saved high scores and coins (localStorage)
+
+## Graphics
+
+* Real-time sun/moon shadow maps with soft (PCF) edges
+* Flickering torchlight point lights, glowing runes, fire and coins with bloom, FXAA, vignette and colour grading
+* Time of day that keeps cycling as you run: golden afternoon → sunset → moonlit night with stars and fireflies → dawn
+* Procedural sky with drifting clouds, layered mist over the jungle abyss, falling leaves and floating light motes
+* Detailed low-poly models: bevelled worn stone tiles, overgrown curbs, overhead gateways, giant guardian statues, waterfalls, palms and canopy trees
+* Graphics setting (Auto / High / Medium / Low). Auto picks a level for your device and drops to a lower one if the frame rate falls
