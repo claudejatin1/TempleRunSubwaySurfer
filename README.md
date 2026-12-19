@@ -32,6 +32,9 @@ Run along a crumbling causeway above the jungle, turn at the corners, and stay a
 
 * Procedurally generated textures (weathered stone with cracks and lichen, bark, moss) with normal maps, projected onto every surface from three directions (triplanar mapping)
 * Physically based lighting (GGX specular, Fresnel, skin and leaf translucency) with ACES filmic tone mapping
+* Screen-space ambient occlusion (contact shadows), sun light shafts, filmic grain
+* A reflective, wind-rippled river in the gorge below with sun glints
+* Ivy-covered columns, weeds between flagstones, ferns at column bases, woven fabric and hair shading on the hero, live sparks from torches
 * Foliage made from alpha-cut leaf cards: dense tree canopies, ferns, grass, palm fronds and hanging vines that cast dappled shadows
 
 * Real-time sun/moon shadow maps with soft (PCF) edges
