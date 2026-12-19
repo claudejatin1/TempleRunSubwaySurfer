@@ -34,5 +34,5 @@ Run along a crumbling causeway above the jungle, turn at the corners, and stay a
 * Flickering torchlight point lights, glowing runes, fire and coins with bloom, FXAA, vignette and colour grading
 * Time of day that keeps cycling as you run: golden afternoon → sunset → moonlit night with stars and fireflies → dawn
 * Procedural sky with drifting clouds, layered mist over the jungle abyss, falling leaves and floating light motes
-* Detailed low-poly models: bevelled worn stone tiles, overgrown curbs, overhead gateways, giant guardian statues, waterfalls, palms and canopy trees
+* Smooth-shaded, rounded models with bump-mapped stone, bark and foliage: a realistically proportioned explorer, rock-hewn guardians, round carved columns, curved stone gateways, irregular flagstones, giant guardian statues, waterfalls, palms, ferns and lush canopy trees
 * Graphics setting (Auto / High / Medium / Low). Auto picks a level for your device and drops to a lower one if the frame rate falls
