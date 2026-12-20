@@ -1190,80 +1190,108 @@ let H = null;
 function buildHero(sk) {
   if (H) Object.values(H).forEach(freeMesh);
   const P = {}; const leather = [0.3, 0.2, 0.12], strap = [0.25, 0.17, 0.1]; const R = rng(5);
+  const pantsD = dk(sk.pants, 0.84), shirtD = dk(sk.shirt, 0.84);
   let g = new Geo(); // torso, pivot at hips
   g.mat('cloth');
-  g.loft([[-0.13, 0, 0], [-0.11, 0.15, 0.115], [-0.03, 0.195, 0.13], [0.07, 0.212, 0.138], [0.15, 0.208, 0.135], [0.19, 0, 0]], sk.pants, 0, null, 18);
-  g.loft([[0.1, 0, 0], [0.11, 0.2, 0.13], [0.22, 0.208, 0.132, 0, -0.004], [0.34, 0.228, 0.142, 0, -0.01], [0.45, 0.25, 0.148, 0, -0.012], [0.54, 0.262, 0.146, 0, -0.006], [0.6, 0.24, 0.135], [0.65, 0.16, 0.11], [0.685, 0.075, 0.07], [0.7, 0, 0]], sk.shirt, 0, null, 20);
-  for (const s of [-1, 1]) g.ell(s * 0.235, 0.565, 0, 0.1, 0.085, 0.1, sk.shirt, 0, null, 12, 8);
-  // shirt wrinkles / open collar
-  g.torus(0, 0.645, -0.005, 0.1, 0.022, dk(sk.shirt, 0.85), 0, mS(1, 1, 1.15), 16, 6);
-  for (let i = 0; i < 3; i++) g.ell(0, 0.42 - i * 0.1, -0.15, 0.012, 0.012, 0.006, [0.9, 0.88, 0.8], 0, null, 6, 4);
+  // hips / seat
+  g.loft([[-0.14, 0, 0], [-0.12, 0.15, 0.115], [-0.04, 0.19, 0.13], [0.06, 0.2, 0.135], [0.14, 0.192, 0.128], [0.18, 0, 0]], sk.pants, 0, null, 20);
+  // athletic V-shaped torso: narrow waist, broad chest and shoulders
+  g.loft([[0.1, 0, 0], [0.11, 0.185, 0.122], [0.2, 0.19, 0.124, 0, -0.004], [0.31, 0.215, 0.138, 0, -0.012], [0.42, 0.255, 0.152, 0, -0.016], [0.51, 0.285, 0.152, 0, -0.01], [0.58, 0.272, 0.14], [0.63, 0.2, 0.118], [0.675, 0.085, 0.075], [0.69, 0, 0]], sk.shirt, 0, null, 22);
+  for (const s2 of [-1, 1]) { g.ell(s2 * 0.25, 0.555, 0, 0.11, 0.095, 0.11, sk.shirt, 0, null, 14, 9); g.ell(s2 * 0.11, 0.47, -0.135, 0.1, 0.075, 0.035, shirtD, 0, null, 12, 7); }
+  // open collar, placket, chest pocket, shirt tail creases
+  g.torus(0, 0.64, -0.004, 0.096, 0.02, shirtD, 0, mS(1, 1, 1.15), 18, 6);
+  g.caps(0, 0.15, -0.152, 0.6, 0.014, 0.014, shirtD, 0, null, 6);
+  for (let i = 0; i < 4; i++) g.ell(0.012, 0.56 - i * 0.11, -0.158, 0.011, 0.011, 0.006, [0.9, 0.86, 0.76], 0, null, 6, 4);
+  g.ell(0.12, 0.47, -0.162, 0.055, 0.05, 0.012, shirtD, 0, null, 10, 6);
   g.mat('plain');
-  g.torus(0, 0.12, 0, 0.205, 0.032, leather, 0, mS(1, 1, 0.68), 24, 6);
-  g.mat('metal'); g.ell(0, 0.12, -0.148, 0.045, 0.032, 0.014, COL.gold, 0.1, null, 10, 6); g.mat('plain');
-  for (const s of [-1, 1]) g.ell(s * 0.19, 0.07, -0.05, 0.05, 0.065, 0.045, leather, 0, null, 10, 7);
-  g.caps(0, -0.26, 0, 0.26, 0.02, 0.02, strap, 0, ch(mT(0.0, 0.4, -0.152), mRZ(0.55)), 6);
-  for (const s of [-1, 1]) g.caps(s * 0.12, 0.62, -0.148, 0.36, 0.018, 0.018, strap, 0, null, 6);
+  // belt, buckle, side pouch and canteen hook
+  g.torus(0, 0.12, 0, 0.195, 0.034, leather, 0, mS(1, 1, 0.68), 28, 6);
+  g.mat('metal'); g.bbox(0, 0.12, -0.142, 0.08, 0.055, 0.02, 0.01, [0.72, 0.6, 0.32], 0.05); g.bbox(0, 0.12, -0.147, 0.05, 0.03, 0.01, 0.004, [0.3, 0.22, 0.12], 0); g.mat('plain');
+  g.bbox(-0.19, 0.05, -0.04, 0.1, 0.13, 0.08, 0.025, leather, 0); g.bbox(-0.19, 0.105, -0.045, 0.105, 0.035, 0.085, 0.015, dk(leather, 0.8), 0);
+  g.bbox(0.18, 0.06, 0.06, 0.07, 0.1, 0.06, 0.02, dk(leather, 1.1), 0);
+  // backpack harness
+  for (const s2 of [-1, 1]) { g.caps(s2 * 0.11, 0.63, -0.146, 0.3, 0.019, 0.019, strap, 0, null, 6); g.caps(s2 * 0.11, 0.63, 0.15, 0.36, 0.019, 0.019, strap, 0, null, 6); }
+  g.caps(0, -0.11, 0, 0.11, 0.014, 0.014, strap, 0, ch(mT(0, 0.42, -0.152), mRZ(PI / 2)), 6);
   // backpack
   g.mat('cloth');
   g.ell(0, 0.4, 0.22, 0.19, 0.22, 0.1, sk.pack, 0, null, 16, 10);
   g.ell(0, 0.3, 0.305, 0.13, 0.08, 0.05, dk(sk.pack, 0.8), 0, null, 12, 7);
   g.caps(0, -0.24, 0, 0.24, 0.085, 0.085, [0.55, 0.48, 0.36], 0, ch(mT(0, 0.66, 0.22), mRZ(PI / 2)), 12);
   g.mat('plain');
-  for (const s of [-1, 1]) g.torus(0, 0, 0, 0.09, 0.012, strap, 0, ch(mT(s * 0.12, 0.66, 0.22), mRZ(PI / 2)), 14, 5);
+  for (const s2 of [-1, 1]) g.torus(0, 0, 0, 0.09, 0.012, strap, 0, ch(mT(s2 * 0.12, 0.66, 0.22), mRZ(PI / 2)), 14, 5);
   g.mat('metal'); g.scyl(0.21, 0.2, 0.24, 0.06, 0.06, 0.16, 14, [0.55, 0.58, 0.6], 0); g.ell(0.21, 0.37, 0.24, 0.025, 0.02, 0.025, [0.3, 0.3, 0.3], 0, null, 8, 5); g.mat('plain');
-  g.mat('cloth'); g.torus(0, 0.655, 0, 0.1, 0.05, sk.scarf, 0, null, 18, 8); g.ell(0.05, 0.62, -0.1, 0.06, 0.07, 0.04, sk.scarf, 0, null, 10, 7);
+  g.mat('cloth'); g.torus(0, 0.65, 0, 0.098, 0.05, sk.scarf, 0, null, 18, 8); g.ell(0.05, 0.615, -0.1, 0.065, 0.075, 0.04, sk.scarf, 0, null, 10, 7);
   P.torso = mkMesh(g);
   g = new Geo(); g.mat('skin'); // head, pivot at neck
-  g.caps(0, -0.02, 0, 0.1, 0.058, 0.055, sk.skin, 0, null, 12);
-  g.loft([[0.06, 0, 0, 0, -0.03], [0.075, 0.045, 0.045, 0, -0.065], [0.1, 0.082, 0.08, 0, -0.05], [0.14, 0.108, 0.108, 0, -0.028], [0.2, 0.12, 0.126, 0, -0.01], [0.27, 0.126, 0.134, 0, 0], [0.34, 0.124, 0.135, 0, 0.01], [0.4, 0.11, 0.122, 0, 0.015], [0.45, 0.075, 0.085, 0, 0.015], [0.475, 0, 0, 0, 0.015]], sk.skin, 0, null, 20);
-  g.ell(0, 0.235, -0.135, 0.019, 0.038, 0.024, dk(sk.skin, 0.96), 0, null, 10, 7);
-  for (const s of [-1, 1]) {
-    g.ell(s * 0.125, 0.255, 0.012, 0.018, 0.04, 0.028, dk(sk.skin, 0.95), 0, null, 8, 6);
-    g.ell(s * 0.048, 0.272, -0.115, 0.026, 0.018, 0.014, [0.96, 0.95, 0.92], 0, null, 10, 7);
-    g.ell(s * 0.048, 0.272, -0.126, 0.012, 0.012, 0.006, [0.25, 0.16, 0.08], 0, null, 8, 6);
-    g.ell(s * 0.048, 0.272, -0.13, 0.006, 0.006, 0.004, [0.03, 0.02, 0.02], 0, null, 6, 4);
-    g.caps(0, -0.032, 0, 0.032, 0.011, 0.009, dk(sk.hair, 0.95), 0, ch(mT(s * 0.05, 0.305, -0.123), mRZ(PI / 2 + s * 0.18)), 6);
-    g.ell(s * 0.075, 0.205, -0.112, 0.03, 0.02, 0.012, dk(sk.skin, 0.93), 0, null, 8, 5);
+  g.caps(0, -0.02, 0, 0.1, 0.062, 0.058, sk.skin, 0, null, 12);
+  g.loft([[0.06, 0, 0, 0, -0.03], [0.072, 0.05, 0.048, 0, -0.07], [0.1, 0.088, 0.082, 0, -0.052], [0.14, 0.112, 0.108, 0, -0.028], [0.2, 0.121, 0.126, 0, -0.01], [0.27, 0.126, 0.134, 0, 0], [0.34, 0.124, 0.135, 0, 0.01], [0.4, 0.11, 0.122, 0, 0.015], [0.45, 0.075, 0.085, 0, 0.015], [0.475, 0, 0, 0, 0.015]], sk.skin, 0, null, 20);
+  g.ell(0, 0.235, -0.137, 0.02, 0.04, 0.025, dk(sk.skin, 0.96), 0, null, 10, 7);
+  g.ell(0, 0.09, -0.09, 0.05, 0.03, 0.035, dk(sk.skin, 0.97), 0, null, 10, 6);
+  for (const s2 of [-1, 1]) {
+    g.ell(s2 * 0.125, 0.255, 0.012, 0.018, 0.04, 0.028, dk(sk.skin, 0.95), 0, null, 8, 6);
+    g.ell(s2 * 0.048, 0.272, -0.115, 0.026, 0.017, 0.014, [0.96, 0.95, 0.92], 0, null, 10, 7);
+    g.ell(s2 * 0.048, 0.272, -0.126, 0.012, 0.012, 0.006, [0.25, 0.16, 0.08], 0, null, 8, 6);
+    g.ell(s2 * 0.048, 0.272, -0.13, 0.006, 0.006, 0.004, [0.03, 0.02, 0.02], 0, null, 6, 4);
+    g.caps(0, -0.034, 0, 0.034, 0.013, 0.01, dk(sk.hair, 0.95), 0, ch(mT(s2 * 0.05, 0.302, -0.125), mRZ(PI / 2 + s2 * 0.22)), 6);
+    g.ell(s2 * 0.075, 0.2, -0.112, 0.032, 0.022, 0.012, dk(sk.skin, 0.93), 0, null, 8, 5);
+    g.ell(s2 * 0.085, 0.14, -0.08, 0.035, 0.05, 0.03, dk(sk.skin, 0.98), 0, null, 8, 5);
   }
-  g.caps(0, -0.026, 0, 0.026, 0.008, 0.008, [0.6, 0.32, 0.27], 0, ch(mT(0, 0.168, -0.118), mRZ(PI / 2)), 6);
+  g.caps(0, -0.028, 0, 0.028, 0.008, 0.008, [0.6, 0.32, 0.27], 0, ch(mT(0, 0.165, -0.12), mRZ(PI / 2)), 6);
+  // tousled hair: crown, swept fringe and loose tufts
   g.mat('hair');
-  g.ell(0, 0.37, 0.025, 0.136, 0.13, 0.15, sk.hair, 0, null, 18, 12, 0.07, R);
-  g.ell(0, 0, 0, 0.11, 0.05, 0.06, sk.hair, 0, ch(mT(0.02, 0.42, -0.085), mRZ(0.15)), 12, 7, 0.1, R);
-  for (let i = 0; i < 6; i++) { const a = -1 + i * 0.4; g.caps(0, 0, 0, 0.13, 0.038, 0.008, sk.hair, 0, ch(mT(Math.sin(a) * 0.1, 0.45, 0.04 + Math.cos(a) * 0.04), mRX(1.3 + R() * 0.4), mRZ(-a * 0.5)), 7); }
-  for (const s of [-1, 1]) g.ell(s * 0.118, 0.32, 0.02, 0.025, 0.07, 0.06, sk.hair, 0, null, 8, 6);
+  g.ell(0, 0.37, 0.025, 0.138, 0.132, 0.152, sk.hair, 0, null, 18, 12, 0.08, R);
+  g.ell(0, 0, 0, 0.12, 0.055, 0.07, sk.hair, 0, ch(mT(0.025, 0.43, -0.08), mRZ(0.2)), 12, 7, 0.12, R);
+  for (let i = 0; i < 14; i++) {
+    const a = R() * TAU, up = 0.6 + R() * 0.8, len = 0.09 + R() * 0.08;
+    const bx = Math.cos(a) * 0.09, bz = 0.02 + Math.sin(a) * 0.1;
+    g.caps(0, 0, 0, len, 0.032, 0.006, dk(sk.hair, 0.9 + R() * 0.2), 0, ch(mT(bx, 0.44 + R() * 0.03, bz), mRY(-a + PI / 2), mRX(up), mRZ((R() - .5) * 0.6)), 7);
+  }
+  for (let i = 0; i < 4; i++) g.caps(0, 0, 0, 0.11 + R() * 0.05, 0.022, 0.005, sk.hair, 0, ch(mT(-0.06 + i * 0.04, 0.44, -0.1), mRX(-2.3 - R() * 0.3), mRZ((R() - .5) * 0.5)), 6);
+  for (const s2 of [-1, 1]) g.ell(s2 * 0.12, 0.32, 0.02, 0.025, 0.072, 0.062, sk.hair, 0, null, 8, 6);
   g.mat('plain');
-  g.torus(0, 0.395, 0.008, 0.122, 0.013, [0.28, 0.19, 0.1], 0, mS(1, 1, 1.08), 22, 5);
-  for (const s of [-1, 1]) {
-    const mm = ch(mT(s * 0.052, 0.405, -0.118), mRX(-PI / 2 + 0.2));
+  g.torus(0, 0.395, 0.008, 0.124, 0.013, [0.28, 0.19, 0.1], 0, mS(1, 1, 1.08), 22, 5);
+  for (const s2 of [-1, 1]) {
+    const mm = ch(mT(s2 * 0.052, 0.405, -0.12), mRX(-PI / 2 + 0.2));
     g.mat('metal'); g.torus(0, 0, 0, 0.032, 0.01, [0.6, 0.55, 0.45], 0, mm, 14, 5); g.mat('plain');
     g.scyl(0, -0.005, 0, 0.03, 0.03, 0.012, 14, sk.lens, 0.75, mm);
   }
   P.head = mkMesh(g);
   g = new Geo(); g.mat('cloth');
-  g.caps(0, 0, 0, 0.34, 0.045, 0.03, sk.scarf, 0, ch(mRX(PI / 2), mS(1.5, 1, 0.45)), 10);
-  g.caps(0.03, 0.3, 0, 0.42, 0.03, 0.02, dk(sk.scarf, 0.85), 0, ch(mRX(PI / 2), mS(1.4, 1, 0.45)), 8);
+  g.caps(0, 0, 0, 0.36, 0.048, 0.03, sk.scarf, 0, ch(mRX(PI / 2), mS(1.5, 1, 0.45)), 10);
+  g.caps(0.03, 0.3, 0, 0.44, 0.03, 0.02, dk(sk.scarf, 0.85), 0, ch(mRX(PI / 2), mS(1.4, 1, 0.45)), 8);
   P.scarf = mkMesh(g);
+  // arms: muscular upper arm with rolled sleeve, forearm with leather cuff
   g = new Geo(); g.mat('cloth');
-  g.caps(0, 0, 0, -0.3, 0.063, 0.054, sk.shirt, 0, null, 14); g.torus(0, -0.27, 0, 0.056, 0.02, dk(sk.shirt, 0.82), 0, null, 14, 6);
+  g.caps(0, 0, 0, -0.29, 0.072, 0.058, sk.shirt, 0, null, 14); g.torus(0, -0.24, 0, 0.064, 0.026, shirtD, 0, null, 16, 6); g.torus(0, -0.27, 0, 0.06, 0.018, shirtD, 0, null, 16, 6);
+  g.mat('skin'); g.caps(0, -0.27, 0, -0.33, 0.056, 0.052, sk.skin, 0, null, 12);
   P.uarm = mkMesh(g);
   g = new Geo(); g.mat('skin');
-  g.caps(0, 0, 0, -0.27, 0.05, 0.038, sk.skin, 0, null, 12); g.torus(0, -0.22, 0, 0.04, 0.013, leather, 0, null, 12, 5);
-  g.ell(0, -0.34, -0.008, 0.045, 0.06, 0.034, dk(sk.skin, 0.97), 0, null, 12, 8);
-  g.caps(0, 0, 0, -0.05, 0.014, 0.011, dk(sk.skin, 0.97), 0, ch(mT(0.035, -0.31, -0.03), mRZ(0.5)), 6);
+  g.caps(0, 0, 0, -0.27, 0.054, 0.04, sk.skin, 0, null, 12); g.ell(0, -0.08, -0.012, 0.05, 0.08, 0.045, sk.skin, 0, null, 10, 7);
+  g.mat('plain'); g.scyl(0, -0.27, 0, 0.047, 0.051, 0.09, 14, leather, 0, null, false); g.torus(0, -0.18, 0, 0.051, 0.008, dk(leather, 0.7), 0, null, 14, 4); g.torus(0, -0.265, 0, 0.047, 0.008, dk(leather, 0.7), 0, null, 14, 4);
+  g.mat('skin'); g.ell(0, -0.345, -0.01, 0.046, 0.062, 0.034, dk(sk.skin, 0.97), 0, null, 12, 8);
+  for (let i = 0; i < 4; i++) g.caps(-0.03 + i * 0.02, -0.38, -0.025, -0.43, 0.011, 0.009, dk(sk.skin, 0.96), 0, null, 6);
+  g.caps(0, 0, 0, -0.055, 0.015, 0.012, dk(sk.skin, 0.97), 0, ch(mT(0.038, -0.31, -0.03), mRZ(0.5)), 6);
   P.larm = mkMesh(g);
+  // legs: separate left/right thighs so cargo pockets sit on the outside
+  for (const side of [-1, 1]) {
+    g = new Geo(); g.mat('cloth');
+    g.caps(0, 0.03, 0, -0.44, 0.1, 0.076, sk.pants, 0, null, 16);
+    g.bbox(side * 0.088, -0.22, 0.0, 0.03, 0.15, 0.12, 0.012, pantsD, 0); g.bbox(side * 0.1, -0.155, 0.0, 0.012, 0.03, 0.125, 0.006, dk(pantsD, 0.9), 0);
+    g.ell(0, -0.4, -0.066, 0.06, 0.055, 0.022, pantsD, 0, null, 10, 7);
+    P[side < 0 ? 'ulegL' : 'ulegR'] = mkMesh(g);
+  }
   g = new Geo(); g.mat('cloth');
-  g.caps(0, 0.03, 0, -0.42, 0.098, 0.074, sk.pants, 0, null, 16);
-  g.ell(0, -0.38, -0.062, 0.055, 0.05, 0.02, dk(sk.pants, 0.85), 0, null, 10, 7);
-  P.uleg = mkMesh(g);
-  g = new Geo(); g.mat('cloth');
-  g.caps(0, 0, 0, -0.26, 0.072, 0.058, sk.pants, 0, null, 14);
+  g.caps(0, 0, 0, -0.26, 0.074, 0.06, sk.pants, 0, null, 14);
+  g.ell(0, -0.03, -0.06, 0.055, 0.06, 0.02, pantsD, 0, null, 10, 7);
   g.mat('plain');
-  g.scyl(0, -0.44, 0, 0.066, 0.074, 0.22, 16, sk.boots, 0, null, false);
-  g.torus(0, -0.22, 0, 0.072, 0.016, dk(sk.boots, 0.8), 0, null, 16, 6);
-  g.ell(0, -0.445, -0.055, 0.07, 0.062, 0.13, sk.boots, 0, null, 14, 9);
-  g.ell(0, -0.495, -0.055, 0.076, 0.02, 0.138, [0.12, 0.09, 0.07], 0, null, 14, 6);
-  for (let i = 0; i < 3; i++) g.caps(0, -0.03, 0, 0.03, 0.007, 0.007, [0.82, 0.76, 0.66], 0, ch(mT(0, -0.31 - i * 0.045, -0.072), mRZ(PI / 2)), 5);
+  // chunky lace-up boots with thick soles
+  g.scyl(0, -0.46, 0, 0.074, 0.082, 0.25, 16, sk.boots, 0, null, false);
+  g.torus(0, -0.21, 0, 0.08, 0.02, dk(sk.boots, 0.78), 0, null, 16, 6);
+  g.ell(0, -0.455, -0.065, 0.078, 0.07, 0.145, sk.boots, 0, null, 14, 9);
+  g.ell(0, -0.44, -0.16, 0.07, 0.055, 0.06, dk(sk.boots, 1.12), 0, null, 12, 7);
+  g.bbox(0, -0.515, -0.055, 0.16, 0.045, 0.32, 0.015, [0.13, 0.1, 0.08], 0);
+  g.bbox(0, -0.5, 0.06, 0.15, 0.03, 0.1, 0.01, [0.1, 0.08, 0.06], 0);
+  for (let i = 0; i < 5; i++) g.caps(0, -0.035, 0, 0.035, 0.007, 0.007, [0.82, 0.76, 0.66], 0, ch(mT(0, -0.26 - i * 0.04, -0.08 - i * 0.004), mRZ(PI / 2)), 5);
   P.lleg = mkMesh(g);
   H = P;
 }
@@ -1720,6 +1748,7 @@ function doTurn() {
   if (game.pw.magnet > 0) for (const c of s.coins) if (!c.got && c.d > p.d - 2) collectCoin(c, s);
   game.si++; game.seg = ns; p.d = nd; p.x = nx; p.lane = 0; p.turnQ = 0; if (!STEER.tilt) p.tx = 0;
   p.dirAcc += t; p.yawT = -p.dirAcc * PI / 2;
+  p.turnAnim = 0.45; p.turnDir = t;
   // free segments far behind
   while (game.si > 1) { freeSeg(segs.shift()); game.si--; }
   ensureSegs(game.si);
@@ -1805,6 +1834,8 @@ function updatePlaying(dt) {
   if (p.ground && Math.random() < 0.25) { const pw = playerWorld(); g.parts.push({ x: pw[0] + (Math.random() - .5) * 0.4, y: 0.05, z: pw[2] + (Math.random() - .5) * 0.4, vx: (Math.random() - .5) * 0.8, vy: 0.5 + Math.random() * 0.6, vz: (Math.random() - .5) * 0.8, life: 0.45, max: 0.45, c: [0.72, 0.65, 0.52], s: 0.12, e: 0, g: 0.2 }); }
   p.mode = p.slide > 0 && p.ground ? 'slide' : (p.ground ? 'run' : 'jump');
   if (p.stumbleAnim > 0) p.stumbleAnim -= dt;
+  if (p.turnAnim > 0) p.turnAnim -= dt;
+  if (p.mode === 'slide' && Math.random() < 0.7) { const pw = playerWorld(); const hx = -Math.cos(p.yaw) * 0.55, hz = Math.sin(p.yaw) * 0.55; g.parts.push({ x: pw[0] + hx + (Math.random() - .5) * 0.3, y: 0.05, z: pw[2] + hz + (Math.random() - .5) * 0.3, vx: (Math.random() - .5) * 1.2, vy: 0.6 + Math.random() * 0.8, vz: (Math.random() - .5) * 1.2, life: 0.5, max: 0.5, c: [0.76, 0.68, 0.54], s: 0.16, e: 0, g: 0.15 }); }
   // turning
   if (boost && inTurnWindow()) p.turnQ = s.turn;
   if (p.turnQ !== 0 && p.d >= s.len - 0.6) { doTurn(); s = g.seg; }
@@ -2005,23 +2036,48 @@ function updateAmbient(dt) {
 
 /* ---------------------------- rendering ---------------------------- */
 function heroPose(p, t) {
-  const o = { hipY: 0.95, lean: -0.2, legL: 0, legR: 0, kneeL: -0.2, kneeR: -0.2, armL: 0, armR: 0, elbL: 0.7, elbR: 0.7, head: 0.1, roll: p.roll || 0, scarf: Math.sin(t * 13) * 0.3, twist: 0 };
+  const o = { hipY: 1.0, lean: -0.2, legL: 0, legR: 0, kneeL: -0.2, kneeR: -0.2, armL: 0, armR: 0, elbL: 0.7, elbR: 0.7, azL: 0, azR: 0, head: 0.1, roll: p.roll || 0, scarf: Math.sin(t * 13) * 0.3, twist: 0, headY: 0 };
   const ph = p.ph;
   if (p.mode === 'run') {
+    // athletic sprint: big stride, high knee drive, arms pumping at ~90 degrees, forward lean
     const s = Math.sin(ph), c = Math.cos(ph);
-    o.legL = s * 0.95; o.legR = -s * 0.95; o.kneeL = -(0.25 + Math.max(0, c) * 1.35); o.kneeR = -(0.25 + Math.max(0, -c) * 1.35);
-    o.armL = -s * 0.9; o.armR = s * 0.9; o.elbL = 1.0 + s * 0.25; o.elbR = 1.0 - s * 0.25; o.hipY = 0.93 + Math.abs(c) * 0.09; o.twist = s * 0.12;
-    if (p.stumbleAnim > 0) { o.lean = 0.35 * Math.sin(p.stumbleAnim * 12); o.armL = -2; o.armR = -2.2; }
+    o.legL = s * 1.05 + 0.1; o.legR = -s * 1.05 + 0.1;
+    o.kneeL = -(0.2 + Math.max(0, c) * 1.55 + Math.max(0, s) * 0.25); o.kneeR = -(0.2 + Math.max(0, -c) * 1.55 + Math.max(0, -s) * 0.25);
+    o.armL = -s * 1.0 - 0.15; o.armR = s * 1.0 - 0.15; o.elbL = 1.45 + s * 0.2; o.elbR = 1.45 - s * 0.2; o.azL = -0.12; o.azR = 0.12;
+    o.hipY = 0.98 + Math.abs(c) * 0.08; o.lean = -0.3; o.twist = s * 0.16; o.head = 0.22;
   } else if (p.mode === 'jump') {
-    o.legL = 1.0; o.kneeL = -1.6; o.legR = -0.4; o.kneeR = -0.9; o.armL = -0.6; o.armR = 2.2; o.elbL = 0.4; o.elbR = 0.5; o.lean = -0.1; o.hipY = 1.0;
+    // knees tucked, one arm thrown up, the other swung back
+    const k = clamp(1 - Math.abs(p.vy) / 12, 0, 1);
+    o.legL = 1.25; o.kneeL = -1.9; o.legR = 0.35 + k * 0.4; o.kneeR = -1.4 - k * 0.4;
+    o.armL = 2.4; o.elbL = 1.0; o.azL = -0.35; o.armR = -0.9; o.elbR = 1.2; o.azR = 0.3;
+    o.lean = -0.18; o.hipY = 1.02; o.head = 0.15;
   } else if (p.mode === 'slide') {
-    o.hipY = 0.42; o.lean = 1.15; o.legL = 1.45; o.legR = 1.25; o.kneeL = -0.1; o.kneeR = -0.5; o.armL = 0.5; o.armR = 0.9; o.elbL = 0.2; o.elbR = 0.4; o.head = -0.7; o.scarf = 0.6 + Math.sin(t * 20) * 0.2;
+    // low knee slide: lead leg out front, trailing knee folded under, one hand skimming the ground
+    const w = Math.sin(t * 22) * 0.04;
+    o.hipY = 0.4; o.lean = -0.15; o.legL = 1.5; o.kneeL = -0.15; o.legR = -0.25; o.kneeR = -2.35;
+    o.armL = 0.15; o.elbL = 0.25; o.azL = -1.05 + w; o.armR = 1.0; o.elbR = 1.2; o.azR = 0.5; o.head = 0.35; o.roll += 0.12;
+    o.scarf = 0.6 + Math.sin(t * 20) * 0.2;
   } else if (p.mode === 'dead') {
-    const f = p.fallen || 0; o.hipY = lerp(0.95, 0.3, f); o.lean = lerp(0, 1.45, f); o.legL = lerp(0, 1.4, f); o.legR = lerp(0, 1.1, f); o.kneeL = -0.2; o.kneeR = -0.4; o.armL = lerp(0, 2.6, f); o.armR = lerp(0, 2.2, f); o.elbL = 0.3; o.head = -0.4;
+    const f = p.fallen || 0; o.hipY = lerp(1.0, 0.3, f); o.lean = lerp(0, 1.45, f); o.legL = lerp(0, 1.4, f); o.legR = lerp(0, 1.1, f); o.kneeL = -0.2; o.kneeR = -0.4; o.armL = lerp(0, 2.6, f); o.armR = lerp(0, 2.2, f); o.elbL = 0.3; o.head = -0.4;
   } else if (p.mode === 'fall') {
-    const w = Math.sin(t * 18); o.legL = w * 0.8; o.legR = -w * 0.8; o.armL = 2.6 + w * 0.4; o.armR = 2.6 - w * 0.4; o.elbL = 0.2; o.elbR = 0.2; o.lean = 0.2; o.kneeL = -0.6; o.kneeR = -0.6;
+    const w = Math.sin(t * 18); o.legL = w * 0.8; o.legR = -w * 0.8; o.armL = 2.6 + w * 0.4; o.armR = 2.6 - w * 0.4; o.elbL = 0.2; o.elbR = 0.2; o.azL = -0.5; o.azR = 0.5; o.lean = 0.2; o.kneeL = -0.6; o.kneeR = -0.6;
   } else {
-    const b = Math.sin(t * 2.2); o.lean = 0.02 * b; o.hipY = 0.95 + b * 0.01; o.armL = 0.12; o.armR = -0.12; o.elbL = 0.25; o.elbR = 0.25; o.legL = 0.05; o.legR = -0.05; o.kneeL = -0.05; o.kneeR = -0.05; o.head = 0.05 * Math.sin(t * 0.7); o.scarf = Math.sin(t * 2) * 0.15;
+    // relaxed ready stance
+    const b = Math.sin(t * 2.2); o.lean = 0.02 * b; o.hipY = 1.0 + b * 0.008; o.armL = 0.1; o.armR = -0.05; o.elbL = 0.3; o.elbR = 0.35; o.azL = -0.12; o.azR = 0.12; o.legL = 0.06; o.legR = -0.06; o.kneeL = -0.06; o.kneeR = -0.06; o.head = 0.05 * Math.sin(t * 0.7); o.headY = 0.1 * Math.sin(t * 0.4); o.scarf = Math.sin(t * 2) * 0.15;
+  }
+  // turning: lean and twist into the corner, arms flung out for balance
+  if (p.turnAnim > 0 && p.mode === 'run') {
+    const k = Math.sin(clamp(p.turnAnim / 0.45, 0, 1) * PI); const d = p.turnDir || 1;
+    o.roll += -d * 0.35 * k; o.twist += -d * 0.45 * k; o.headY += -d * 0.3 * k;
+    if (d > 0) { o.azR += 0.9 * k; o.armR += 0.4 * k; } else { o.azL -= 0.9 * k; o.armL += 0.4 * k; }
+  }
+  // hurt / stumble: staggering, one hand clutching the head
+  if (p.stumbleAnim > 0 && (p.mode === 'run' || p.mode === 'jump')) {
+    const k = Math.sin(clamp(p.stumbleAnim / 0.5, 0, 1) * PI);
+    o.lean = lerp(o.lean, 0.35, k); o.head = lerp(o.head, 0.55, k); o.headY += 0.25 * k;
+    o.armR = lerp(o.armR, 2.5, k); o.elbR = lerp(o.elbR, 2.3, k); o.azR = lerp(o.azR, 0.2, k);
+    o.armL = lerp(o.armL, 0.5, k); o.elbL = lerp(o.elbL, 0.6, k); o.azL = lerp(o.azL, -0.5, k);
+    o.roll += Math.sin(p.stumbleAnim * 18) * 0.12 * k; o.hipY -= 0.08 * k;
   }
   return o;
 }
@@ -2029,13 +2085,14 @@ function drawHero(R, o) {
   const P = ch(R, mT(0, o.hipY, 0), mRZ(o.roll));
   const Tm = ch(P, mRX(o.lean), mRY(o.twist));
   DR(H.torso, Tm);
-  DR(H.head, ch(Tm, mT(0, 0.68, 0), mRX(o.head), mRY(-o.twist * 0.7)));
+  DR(H.head, ch(Tm, mT(0, 0.68, 0), mRX(o.head), mRY(-o.twist * 0.7 + o.headY)));
   DR(H.scarf, ch(Tm, mT(0, 0.66, 0.16), mRX(-0.35 + o.scarf * 0.5), mRY(Math.sin(game.t * 9) * 0.2)));
   for (const sd of [-1, 1]) {
-    const sh = ch(Tm, mT(sd * 0.3, 0.58, 0), mRX(sd < 0 ? o.armL : o.armR), mRZ(sd * 0.1));
-    DR(H.uarm, sh); DR(H.larm, ch(sh, mT(0, -0.4, 0), mRX(sd < 0 ? o.elbL : o.elbR)));
-    const hp = ch(P, mT(sd * 0.14, 0, 0), mRX(sd < 0 ? o.legL : o.legR));
-    DR(H.uleg, hp); DR(H.lleg, ch(hp, mT(0, -0.44, 0), mRX(sd < 0 ? o.kneeL : o.kneeR)));
+    const L = sd < 0;
+    const sh = ch(Tm, mT(sd * 0.315, 0.565, 0), mRX(L ? o.armL : o.armR), mRZ(sd * 0.08 + (L ? o.azL : o.azR)));
+    DR(H.uarm, sh); DR(H.larm, ch(sh, mT(0, -0.33, 0), mRX(L ? o.elbL : o.elbR)));
+    const hp = ch(P, mT(sd * 0.115, 0, 0), mRX(L ? o.legL : o.legR));
+    DR(L ? H.ulegL : H.ulegR, hp); DR(H.lleg, ch(hp, mT(0, -0.45, 0), mRX(L ? o.kneeL : o.kneeR)));
   }
 }
 function drawGolem(R, ph, tint, reach) {
