@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#1d3b2a">
 <title>Relic Rush</title>
 <meta name="claude:search" content="Relic Rush is an original 3D endless runner game. You sprint along a stone causeway above a jungle, swipe or use arrow keys to change lanes, jump, slide and turn at corners while two stone guardians chase you. Realistic textured 3D art with physically based lighting, real-time shadows, torchlight, bloom and a day-to-night cycle, plus coins, gems, power-ups, rope bridges, rolling boulders, four environments and an outfit shop. Similar to temple escape running games.">
@@ -109,6 +112,7 @@ h2{font-size:30px;color:#ffd77a;margin-bottom:10px;text-shadow:0 3px 0 #000}
     <button class="toggle" id="gfxBtn">Graphics: Auto</button>
     <button class="toggle" id="tiltBtn">Tilt: Normal</button>
     <button class="toggle" id="invBtn">Tilt direction: Normal</button>
+    <button class="toggle" id="fullBtn" data-full>Full screen</button>
   </div>
 </div>
 
@@ -151,6 +155,7 @@ h2{font-size:30px;color:#ffd77a;margin-bottom:10px;text-shadow:0 3px 0 #000}
     <button class="toggle" id="gfxBtn2">Graphics: Auto</button>
     <button class="toggle" id="tiltBtn2">Tilt: Normal</button>
     <button class="toggle" id="invBtn2">Tilt direction: Normal</button>
+    <button class="toggle" id="fullBtn2" data-full>Full screen</button>
   </div>
 </div>
 
@@ -2378,7 +2383,7 @@ $('shopList').addEventListener('click', e => {
 });
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => { shopTab = t.dataset.tab; SFX.click(); renderShop(); }));
 function openShop(from) { audioInit(); shopReturn = from; showOnly('shop'); renderShop(); SFX.click(); }
-$('playBtn').onclick = () => { audioInit(); STEER.requestPermission().finally(startRun); };
+$('playBtn').onclick = () => { audioInit(); STEER.requestPermission().finally(startRun); Full.resume(); };
 $('shopBtn').onclick = () => openShop('menu');
 $('howBtn').onclick = () => { audioInit(); SFX.click(); showOnly('howto'); };
 $('howBack').onclick = () => { SFX.click(); showOnly('menu'); };
@@ -2395,22 +2400,65 @@ $('gfxBtn').onclick = toggleGfx; $('gfxBtn2').onclick = toggleGfx;
 $('sndBtn').onclick = toggleSound; $('sndBtn2').onclick = toggleSound; $('musBtn').onclick = toggleMusic; $('musBtn2').onclick = toggleMusic;
 $('pauseBtn').onclick = () => pause();
 $('resumeBtn').onclick = () => resume();
-$('restartBtn').onclick = () => { $('countdown').classList.add('hidden'); startRun(); };
+$('restartBtn').onclick = () => { $('countdown').classList.add('hidden'); startRun(); Full.resume(); };
 $('quitBtn').onclick = () => { toMenu(); };
 $('reviveBtn').onclick = () => doRevive();
 $('noReviveBtn').onclick = () => gameOver();
-$('againBtn').onclick = () => { audioInit(); STEER.requestPermission().finally(startRun); };
+$('againBtn').onclick = () => { audioInit(); STEER.requestPermission().finally(startRun); Full.resume(); };
 $('overShopBtn').onclick = () => openShop('overP');
 $('overMenuBtn').onclick = () => toMenu();
 function toMenu() { clearInterval(reviveTimer); $('hud').classList.add('hidden'); $('countdown').classList.add('hidden'); resetWorld(); game.state = 'menu'; game.p.mode = 'idle'; AU.playing = !!AU.ctx; showOnly('menu'); }
 function pause() { if (game.state !== 'playing' && game.state !== 'countdown') return; game.state = 'paused'; AU.playing = false; showOnly('pauseP'); }
-function resume() { if (game.state !== 'paused') return; STEER.calibrate(); showOnly(null); audioInit(); AU.playing = true; game.state = 'countdown'; game.countdown = 2.99; $('countdown').classList.remove('hidden'); }
+function resume() { if (game.state !== 'paused') return; STEER.calibrate(); showOnly(null); audioInit(); AU.playing = true; game.state = 'countdown'; game.countdown = 2.99; $('countdown').classList.remove('hidden'); Full.resume(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+/**
+ * Full screen. Esc leaves full screen as well as pausing, so the choice is remembered:
+ * leaving in the middle of play pauses the game, and Resume fills the screen again.
+ */
+const Full = {
+  root: document.documentElement, want: false, auto: true, out: false, left: -1e4, hint: 0, o: {},
+  get on() { return !!(document.fullscreenElement || document.webkitFullscreenElement); },
+  get can() { return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (this.root.requestFullscreen || this.root.webkitRequestFullscreen)); },
+  /** iPhones have no full screen for pages, but a game opened from the Home Screen has no browser bars. */
+  get shown() { return this.can || (/iPhone|iPod/.test(navigator.userAgent) && !navigator.standalone); },
+  get label() { return this.hint ? 'Tap Share, then Add to Home Screen' : this.on ? 'Exit full screen' : this.want ? 'Stay out of full screen' : 'Full screen'; },
+  /** Options: playing() and pause() for the game, touch() for phones, landscape to turn the screen, keys to capture. */
+  init(o) {
+    this.o = o; const changed = () => this.changed();
+    for (const t of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(t, changed);
+    document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement) this.left = performance.now(); });
+    addEventListener('keydown', e => { if (e.key === 'Escape' && o.playing()) this.left = performance.now(); }, true); this.refresh();
+  },
+  enter() {
+    const was = this.want, no = () => { this.want = was; this.refresh(); }; this.want = true;
+    try {
+      const p = (this.root.requestFullscreen || this.root.webkitRequestFullscreen).call(this.root, { navigationUI: 'hide' });
+      if (p && p.then) p.then(() => { const s = screen.orientation, k = navigator.keyboard; if (this.o.landscape && this.o.touch() && s && s.lock) s.lock('landscape').catch(() => { }); if (this.o.keys && k && k.lock) k.lock(this.o.keys).catch(() => { }); }).catch(no);
+    } catch (e) { no(); /* the browser said no, play in the page */ }
+  },
+  toggle() {
+    if (!this.can) { clearTimeout(this.hint); this.hint = setTimeout(() => { this.hint = 0; this.refresh(); }, 7000); }
+    else if (this.on) { this.want = false; this.out = true; (document.exitFullscreen || document.webkitExitFullscreen).call(document); }
+    else if (this.want) this.want = false; else { this.enter(); return; }
+    this.refresh();
+  },
+  /** Call when play starts or resumes. Phones go full screen the first time without being asked. */
+  resume() { if (this.can && !this.on && (this.want || (this.auto && this.o.touch()))) this.enter(); },
+  changed() {
+    this.auto = false; if (this.on) this.want = true;
+    else if (!this.out) { if (this.o.playing()) { this.left = performance.now(); this.o.pause(); } else if (!document.pointerLockElement && performance.now() - this.left > 3000) this.want = false; }
+    this.out = false; this.refresh();
+  },
+  refresh() { for (const b of document.querySelectorAll('[data-full]')) { b.style.display = this.shown ? '' : 'none'; b.textContent = this.label; } }
+};
+$('fullBtn').onclick = () => { SFX.click(); Full.toggle(); }; $('fullBtn2').onclick = () => { SFX.click(); Full.toggle(); };
 
 /* ----------------------------- steering ---------------------------- */
 // Tilt steering: lean the phone left/right to slide across the path.
 // Desktop: hold arrow keys / A D.  Touch without a tilt sensor: drag horizontally.
 const isTouch = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window;
+Full.init({ playing: () => game.state === 'playing' || game.state === 'countdown', pause, touch: () => isTouch });
 const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const STEER = {
   max: 2.65, tilt: false, raw: null, zero: 0, keyHeld: 0, keys: { l: 0, r: 0 }, perm: 'unknown', src: '', lastT: 0, samples: 0,
