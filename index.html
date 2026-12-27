@@ -9,7 +9,14 @@
 <meta name="theme-color" content="#1d3b2a">
 <title>Relic Rush</title>
 <meta name="claude:search" content="Relic Rush is an original 3D endless runner game. You sprint along a stone causeway above a jungle, swipe or use arrow keys to change lanes, jump, slide and turn at corners while two stone guardians chase you. Realistic textured 3D art with physically based lighting, real-time shadows, torchlight, bloom and a day-to-night cycle, plus coins, gems, power-ups, rope bridges, rolling boulders, four environments and an outfit shop. Similar to temple escape running games.">
-<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Relic Rush">
+<script>
+// Lets the browser install the game and play it offline (sw.js). A double-clicked file has no web address, so it skips this.
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:100%;height:100%;overflow:hidden;background:#10221a;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#fff;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}

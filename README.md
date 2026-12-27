@@ -9,6 +9,12 @@ Run along a crumbling causeway above the jungle, turn at the corners, and stay a
 * Open `index.html` in any modern browser (desktop or phone).
 * Or turn on **GitHub Pages** (Settings → Pages → Deploy from branch → `main` / root) and play at `https://claudejatin1.github.io/TempleRunSubwaySurfer/`.
 
+## Install it
+
+On the [live page](https://claudejatin1.github.io/TempleRunSubwaySurfer/), choose **Install app** or **Add to Home screen** in the browser menu. On an iPhone use Share, then *Add to Home Screen*. The game gets its own icon, opens full screen and works offline.
+
+`manifest.webmanifest`, `icons/` and `sw.js` make this work. `sw.js` fetches new files whenever there is a connection, so it needs no change when the game is updated.
+
 ## Controls
 
 | Action | Keyboard | Touch / mouse |
